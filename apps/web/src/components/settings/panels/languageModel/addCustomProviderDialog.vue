@@ -15,6 +15,10 @@
       <el-tab-pane label="内置供应商" name="builtin" :disabled="busy" />
       <el-tab-pane label="自定义供应商" name="custom" :disabled="busy" />
     </el-tabs>
+    <div v-if="!provider" class="presetBar">
+      <el-text size="small" type="info">快速配置</el-text>
+      <el-button size="small" text type="primary" :disabled="busy" @click="applyBailianPreset">百炼 Token Plan（qwen4-max）</el-button>
+    </div>
     <div class="providerLayout" :class="{ providerEditing: !!provider || addMode === 'custom' }">
       <aside v-if="!provider && addMode === 'builtin'" class="providerSidebar" aria-label="选择厂商">
         <button
@@ -325,6 +329,19 @@ function resetForm() {
   formError.value = "";
 }
 
+function applyBailianPreset() {
+  addMode.value = "custom";
+  Object.assign(form, {
+    id: "bailianTokenPlan",
+    label: "百炼 Token Plan",
+    apiUrl: "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    protocol: "openai-completions",
+  });
+  models.value = [{ key: crypto.randomUUID(), id: "qwen4-max", label: "Qwen4 Max", contextWindow: 1000000, maxOutputTokens: 131072 }];
+  formError.value = "";
+  providerForm.value?.clearValidate();
+}
+
 function submitProvider() {
   return !props.provider && addMode.value === "builtin" ? builtinForm.value?.addProvider() : addProvider();
 }
@@ -504,6 +521,12 @@ async function addProvider() {
 <style lang="scss" src="../../providerDialog.scss"></style>
 
 <style lang="scss" scoped>
+.presetBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
 .customProviderForm {
   .requestHeaders {
     .headersEditor {

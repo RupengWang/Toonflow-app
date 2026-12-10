@@ -1,9 +1,6 @@
 <template>
   <div class="providerList">
     <div class="itemList">
-      <toonflowProviderCard scope="media" :provider="providers.find(item => item.id === 'toonflow')">
-        <template #actions><providerCostSettings providerId="toonflow" providerLabel="Toonflow" /></template>
-      </toonflowProviderCard>
       <el-card v-for="item in visibleProviders" :key="item.fileName" class="providerItem" shadow="never">
         <div class="providerHeader">
           <div v-if="item.icon" class="providerMark" aria-hidden="true">
@@ -57,7 +54,6 @@ import { saveSettings } from "@/stores/settings";
 import { invalidateNodeModels } from "@toonflow/nodes-scaffold/nodeAi";
 import { getBuiltinSource, useBuiltinUpgrades } from "@/lib/builtinProviders";
 import { withTerminalConfirm } from "@/lib/pluginInstallConfirmation";
-import toonflowProviderCard from "../../toonflowProviderCard.vue";
 import providerCostSettings from "./providerCostSettings.vue";
 
 defineProps<{ visible?: boolean }>();

@@ -67,6 +67,10 @@
                 </template>
               </el-segmented>
             </el-form-item>
+            <div v-if="!provider" class="presetRow">
+              <el-button :icon="IconSparkles" :disabled="saving || loadingSource" @click="applyBailianPreset">使用百炼 Token Plan 预设</el-button>
+              <el-text type="info" size="small">内置 qwen-image-3.0-pro、HappyWan 与 HappyPrime，导入后填写 API Key。</el-text>
+            </div>
             <el-form-item v-if="activeTab === 'file'" class="sourceField" label="供应商文件">
               <div class="fileImport">
                 <div class="fileSource">
@@ -133,6 +137,7 @@ import { modelChoices, saveSettings } from "@/stores/settings";
 import { writeClipboardText } from "@/lib/clipboard";
 import { actualPlatform } from "@/lib/platform";
 import { withTerminalConfirm } from "@/lib/pluginInstallConfirmation";
+import bailianTokenPlanSource from "@/assets/providers/bailianTokenPlan.ts?raw";
 
 const { provider } = defineProps<{ provider?: MediaProvider }>();
 const visible = defineModel<boolean>({ default: false });
@@ -336,10 +341,26 @@ async function copyPrompt() {
     ElMessage.error("复制失败，请展开「查看完整提示词」后手动复制");
   }
 }
+
+function applyBailianPreset() {
+  if (saving.value || loadingSource.value) return;
+  activeTab.value = "code";
+  code.value = bailianTokenPlanSource;
+  formError.value = "";
+  ElMessage.success("已填入百炼 Token Plan 预设，点击「添加供应商」后到媒体模型设置填写 API Key");
+}
 </script>
 
 <style lang="scss" scoped>
 .dialogContent {
+  .presetRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
   .importForm {
     .methodField {
       :deep(.el-segmented) { width: 100%; }
